@@ -116,7 +116,7 @@ const room1 = {
     for (let i = 0; i < 48; i++) { const th = i / 48 * Math.PI * 2; const [x, z] = trackXZ(th); const t = at(box(1.7, .1, .3, tie), x, .06, z); t.rotation.y = -th; S.add(t); }
     for (const rr2 of [TR - .52, TR + .52]) { const tor = new THREE.Mesh(new THREE.TorusGeometry(rr2, .07, 6, 96), rail); tor.rotation.x = Math.PI / 2; tor.position.set(0, .16, 1.2); S.add(tor); }
     /* 역(남쪽) */
-    const [sx, sz] = trackXZ(STATION); const st = new THREE.Group(); st.position.set(sx + 3.2, 0, sz + .3); P.add(st);
+    const [sx, sz] = trackXZ(STATION); const a0 = STATION - .99; const st = new THREE.Group(); st.position.set(Math.cos(a0) * (TR + 2.1), 0, Math.sin(a0) * (TR + 2.1) + 1.2); st.rotation.y = -a0 + Math.PI / 2; P.add(st);
     st.add(at(box(3.0, .4, 2.0, M(0xffcc80, { r: .7 })), 0, .2, 0)); for (const x of [-1.3, 1.3]) st.add(at(cyl(.08, .08, 2.6, M(0xe53935), 8), x, 1.5, -.6)); st.add(at(box(3.2, .2, 1.6, M(0x1e88e5, { r: .5 })), 0, 2.85, -.5));
     const stl = label(c, 2.2, .42, '🚂 장난감 기차역', '#ffffff', '#1e88e5', 34); stl.position.set(0, 3.25, -.5); st.add(stl);
     /* 기차 */
@@ -215,13 +215,13 @@ const room1 = {
     /* 기차 */
     let th = r.th; const ride = a.flag('ride'); if (ride) { if (r.rT === undefined) r.rT = 0; r.rT += dt; }
     const t = r.rT || 0; if (ride) th = STATION - .55 + 2 * Math.PI * 1.15 * sm(t, .8, 9.5);
-    r.cars.forEach((cr, i) => { const q = th - i * .44; const [x, z] = trackXZ(q); cr.position.set(x, 0, z); cr.rotation.y = -q - Math.PI / 2; cr.position.y = ride ? Math.abs(Math.sin(tt * 14 + i)) * .03 : 0; });
+    r.cars.forEach((cr, i) => { const q = th - i * .44; const [x, z] = trackXZ(q); cr.position.set(x, 0, z); cr.rotation.y = -q - Math.PI / 2; cr.position.y = ride ? Math.abs(Math.sin(tt * 14 + i)) * .03 + sm(t, 6.2, 9.6) * 3.2 : 0; });
     if (wound && r.rob && r.walking && r.wT - (r.w0 || 0) > 6 && !ride) { const [x, z] = trackXZ(th); R.g.position.set(x, 1.0, z); R.g.rotation.y = -th; }
-    if (ride) { const [x, z] = trackXZ(th); R.g.position.set(x, 1.0, z); R.g.rotation.y = -th; R.arms[1].rotation.x = -2.6 + Math.sin(tt * 6) * .3;
-      const q = th - .44; const [cx, cz] = trackXZ(q); const fwd = -q - Math.PI; camApply(r, a, { x: cx, z: cz, yaw: Math.PI - q + .2, pitch: -.08 }, .5);
+    if (ride) { const [x, z] = trackXZ(th); R.g.position.set(x, 1.0 + sm(t, 6.2, 9.6) * 3.2, z); R.g.rotation.y = -th; R.arms[1].rotation.x = -2.6 + Math.sin(tt * 6) * .3;
+      const q = th - .88; const [cx, cz] = trackXZ(q); const climb = sm(t, 6.2, 9.6) * 3.2; camApply(r, a, { x: cx, z: cz, yaw: Math.PI - q + .12, pitch: -.16 }, 1.35 + climb);
       r.smoke.forEach((s, i) => { const k = ((tt * .9 + i / 8) % 1); const [ex, ez] = trackXZ(th); s.position.set(ex, 2.4 + k * 2.6, ez); s.material.opacity = .55 * (1 - k); s.scale.setScalar(.6 + k * 1.6); });
       const n = Math.floor(t / .35); if (live && r.ch !== n && t < 9.5) { r.ch = n; a.beep(n % 2 ? 180 : 140, .08, 'square', .03); } if (live && !r.whistle && t > .6) { r.whistle = 1; a.beep(880, .5, 'triangle', .05); setTimeout(() => a.beep(990, .6, 'triangle', .05), 500); }
-      if (t > 4 && !r.msg) { r.msg = 1; a.toast('칙칙폭폭~ 선로를 한 바퀴 돌아 비탈길을 올라가요!', 2600); }
+      if (t > 4 && !r.msg) { r.msg = 1; a.toast('칙칙폭폭~ 가게를 한 바퀴 돌아 진열대 위로 올라가요!', 2600); }
       fadeTo(r, sm(t, 8.4, 9.6)); if (t > 9.8 && !r.gone) { r.gone = 1; a.goRoom(1); } }
     else { r.smoke.forEach(s => s.material.opacity = 0); camApply(r, a, null); }
     if (!ride) fadeTo(r, 0);
